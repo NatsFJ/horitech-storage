@@ -4,5 +4,8 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(),tailwind()], server:{proxy:{'/api':'http://localhost:3000'}},
+  plugins: [react(), tailwind()],
+  server: {
+    proxy: { '/api': process.env.API_TARGET ?? 'http://localhost:3000' },
+  },
 })
