@@ -3,6 +3,7 @@ import { useRef, useEffect } from 'react'
 import { X } from 'lucide-react'
 import { api, client } from '../services/api'
 import type { Action, Product, Order } from '../types'
+import {compress} from '../services/photo'
 const fields = {
   code: 'Código',
   name: 'Nome',
@@ -38,12 +39,15 @@ export default function Operation({
   const mutation = useMutation({
     mutationFn: async (f: FormData) => {
       const values = Object.fromEntries(f)
-      if (edit)
+      if (edit) {
+        const {file,removeUpload,...product}=values
+        const upload=file instanceof File && file.size?await compress(file):undefined
         return api(
           p ? 'products/' + p.id : 'products',
-          { ...values, minimum: Number(values.minimum) },
+          { ...product, upload, removeUpload:!!removeUpload, minimum: Number(values.minimum) },
           p ? 'PUT' : 'POST',
         )
+      }
       if (a === 'Desativar') return api('products/' + p?.id, {}, 'DELETE')
       if (order)
         return api(
@@ -122,6 +126,9 @@ export default function Operation({
                 />
               </label>
             ))}
+            <label className="sm:col-span-2">Ou envie uma foto (substitui o link, até 15 MB)
+            <input type="file" name="file" accept="image/png,image/jpeg,image/webp"/></label>
+            {p?.version && <label><input style={{width:'auto'}} type="checkbox" name="removeUpload"/> Remover foto salva</label>}
           </div>
         ) : order ? (
           <p>

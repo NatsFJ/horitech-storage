@@ -13,6 +13,7 @@ export interface Product {
   gauge: string
   location: string
   photo: string
+  version?: string | null
   stock: number
   price: string
   minimum: number

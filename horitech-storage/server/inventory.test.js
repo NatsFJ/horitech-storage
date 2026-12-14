@@ -31,6 +31,17 @@ await t.test('código único e validação',async()=>{
 assert.equal((await call('products',p)).status,409)
 assert.equal((await move(0)).status,400)
 })
+await t.test('foto autenticada, edição e rejeição de arquivo inválido',async()=>{
+const upload=(await require('sharp')({create:{width:20,height:10,channels:3,background:'orange'}}).jpeg().toBuffer()).toString('base64')
+const path='products/'+product
+assert.equal((await call(path,{...p,upload,name:'Editado'},'PUT')).name,'Editado')
+const url='http://127.0.0.1:'+server.address().port+'/api/'+path+'/photo'
+assert.equal((await fetch(url)).status,401)
+assert.equal((await fetch(url,{headers:{cookie}})).headers.get('content-type'),'image/webp')
+assert.equal((await call(path,{...p,upload:'YWJj'},'PUT')).status,400)
+assert.equal((await call(path,{...p,removeUpload:true},'PUT')).status,200)
+assert.equal((await fetch(url,{headers:{cookie}})).status,404)
+})
 await t.test('saídas concorrentes',async()=>{
 await move(10);await race(()=>move(-6))
 })

@@ -25,8 +25,8 @@ export default function Sidebar({
         <X />
       </button>
       <div className="flex items-center gap-4 pr-6">
-        {p.photo ? (
-          <img width="90" referrerPolicy="no-referrer" src={p.photo} />
+        {p.photo || p.version ? (
+          <img width="90" referrerPolicy="no-referrer" alt={p.name} src={p.version?'/api/products/'+p.id+'/photo?v='+p.version:p.photo} />
         ) : (
           <Box size={62} />
         )}
