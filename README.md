@@ -1,128 +1,53 @@
-# 📦 Horitech Storage
+# Horitech Storage
 
-Sistema web de **gestão de estoque e cadastro de clientes**, desenvolvido para centralizar e organizar o controle de peças, produtos e movimentações de estoque de uma empresa.
+Sistema de estoque para a equipe de manutenção e venda de peças da Horitec. A central mostra saldos, mínimos, valor atual, solicitações e movimentos. As alterações de saldo ficam registradas com responsável, motivo e data.
 
-O objetivo do projeto é substituir controles manuais por uma aplicação simples e organizada, permitindo visualizar rapidamente **fotos dos produtos, códigos, preços, quantidades disponíveis e demais informações importantes de cada item**.
+[Ver demonstração no computador e celular](docs/DEMO.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Banco](docs/DATABASE.md) · [API](docs/API.md) · [Guia de estudo](docs/LEARNING_GUIDE.md) · [Publicação](docs/DEPLOY.md)
 
-O **Horitech Storage** também está sendo desenvolvido como um projeto prático para aplicar conceitos de desenvolvimento Full Stack, banco de dados e construção de sistemas voltados para problemas reais.
+![Central de operações com dados fictícios de demonstração](docs/images/desktop-demo.png)
 
----
+## Rodar localmente
 
-## ✨ Funcionalidades
+Use Node.js 24, npm, PostgreSQL 17 com cliente de linha de comando e Bash. A aplicação está em `horitech-storage/` dentro da raiz do repositório. A instalação começa sem produtos ou usuários.
 
-### 📦 Gestão de Estoque
-
-* 📸 Cadastro de produtos com fotos
-* 🔢 Código de identificação dos produtos
-* 🏷️ Nome e descrição
-* 💰 Preço das peças
-* 📊 Quantidade disponível em estoque
-* ➕ Registro de entrada de produtos
-* ➖ Registro de saída de produtos
-* 🔍 Pesquisa de produtos por nome ou código
-* ✏️ Edição das informações dos produtos
-* 🗑️ Remoção de produtos
-
-### 👥 Clientes
-
-> 🚧 Módulo planejado / em desenvolvimento.
-
-* Cadastro de clientes
-* Informações de contato
-* Edição de dados
-* Pesquisa de clientes
-* Histórico relacionado ao cliente
-
----
-
-## 🖥️ Telas do Sistema
-
-O sistema está sendo estruturado com telas para:
-
-* Dashboard
-* Estoque
-* Cadastro de Produtos
-* Detalhes do Produto
-* Entradas e Saídas
-* Clientes
-* Cadastro de Clientes
-
-Novas telas e funcionalidades serão adicionadas conforme a evolução do projeto.
-
----
-
-## 🛠️ Tecnologias
-
-### Front-end
-
-* React
-* TypeScript
-* Vite
-* Tailwind CSS
-
-### Back-end
-
-* Node.js
-* Express
-
-### Banco de Dados
-
-* PostgreSQL
-
----
-
-## 📁 Estrutura do Projeto
-
-```text
-src/
-├── assets/
-├── components/
-├── hooks/
-├── layouts/
-├── pages/
-├── routes/
-├── services/
-├── types/
-└── utils/
+```bash
+cd horitech-storage
+npm ci
+npm ci --prefix server
+cp server/.env.example server/.env
+createdb horitech
+createdb horitech_test
 ```
 
----
+Em `server/.env`, ajuste `DATABASE_URL` e `TEST_DATABASE_URL` para o usuário, porta e método de autenticação do PostgreSQL local. As bases devem ser distintas. Se usar senha na URL, codifique os caracteres reservados. Nunca versione o arquivo.
 
-## 🎯 Objetivo
+```bash
+npm --prefix server run migrate
+read -rsp "Senha do administrador: " senha && echo
+printf '%s' "$senha" | npm --prefix server run user -- gestor admin
+unset senha
+npm --prefix server start
+```
 
-O **Horitech Storage** foi criado para explorar o desenvolvimento de uma solução de gerenciamento de estoque baseada em um cenário real.
+Escolha uma senha exclusiva de 12 a 128 caracteres. Para outro colaborador, repita a leitura e troque `gestor admin` por um login individual e `operator`. O comando cria contas e recusa nomes repetidos.
 
-A proposta é permitir que produtos e peças sejam cadastrados com informações como **foto, código, descrição, preço e quantidade disponível**, facilitando a consulta e o controle do estoque.
+Em um segundo terminal na pasta interna, rode `npm run dev`. Acesse http://localhost:5173 e entre com o usuário criado. O Vite encaminha `/api` para http://localhost:3000. Use `+ Produto` e depois `Entrada` para registrar o saldo inicial com motivo. `Ctrl + K` localiza peças, telas e ações.
 
-Além do gerenciamento de produtos, o projeto pretende incorporar um módulo de **cadastro e gerenciamento de clientes**, expandindo gradualmente o sistema conforme novas necessidades forem identificadas.
+## Verificar antes de integrar
 
-O projeto também serve como ambiente prático para aprofundar conhecimentos em:
+Na pasta interna, com o servidor de banco ligado, rode os comandos a seguir. Os testes escrevem dados sintéticos persistentes na base descartável com sufixo `_test`. O Playwright inicia API e preview locais nas portas 3187 e 4187.
 
-* Desenvolvimento de APIs REST
-* React e TypeScript
-* Node.js e Express
-* PostgreSQL
-* Modelagem de banco de dados
-* Integração entre Front-end e Back-end
-* Organização e arquitetura de aplicações
-* Git e GitHub
+```bash
+npm run lint
+npm run build
+npm --prefix server run migrate:test
+npm --prefix server test
+npx playwright install chromium
+npm run e2e
+```
 
----
+Com Chromium já instalado, use `CHROMIUM_PATH=/usr/bin/chromium npm run e2e` e dispense o download. O teste usa a versão compilada e confere o resultado no navegador e no servidor.
 
-## 🚧 Status do Projeto
+## Escopo
 
-**Em desenvolvimento.**
-
-O Horitech Storage está sendo construído de forma incremental, com novas funcionalidades sendo implementadas conforme a evolução do projeto.
-
----
-
-## 📸 Interface
-
-> Screenshots da aplicação serão adicionados conforme as principais telas forem finalizadas.
-
----
-
-## 📄 Licença
-
-Projeto desenvolvido para fins de **estudo, portfólio e evolução profissional**.
+A funcionalidade de clientes mencionada no planejamento original continua como proposta futura. O escopo atual cobre o estoque e as solicitações. A marca circular foi redesenhada em SVG com base na imagem enviada. O fundo industrial é uma ilustração gerada para a interface. Antes da publicação, valide a marca, configure o domínio da API e siga o [roteiro de homologação](docs/DEPLOY.md).
