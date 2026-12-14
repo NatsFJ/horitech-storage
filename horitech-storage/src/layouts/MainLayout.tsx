@@ -50,7 +50,7 @@ export default function MainLayout({
     mutationFn: () => api('logout', {}),
     onSuccess: () => {
       client.clear()
-      client.setQueryData(['me'], null)
+      window.location.replace('/dashboard')
     },
   })
   const pending = data.requests.filter((r) => r.status === 'pendente').length
