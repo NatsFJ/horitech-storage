@@ -1,0 +1,61 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+if(!process.env.TEST_DATABASE_URL||process.env.TEST_DATABASE_URL===process.env.DATABASE_URL)throw Error('Use TEST_DATABASE_URL isolada e migrada')
+process.env.DATABASE_URL=process.env.TEST_DATABASE_URL
+const {pool}=require('./database')
+const {random,hash}=require('./services/auth')
+test('API PostgreSQL',async t=>{
+const server=require('./server').listen(0,'127.0.0.1')
+await require('node:events').once(server,'listening')
+t.after(()=>{server.close();return pool.end()})
+const login=random().slice(0,15),password=random()
+await pool.query("insert into users(login,hash,role) values($1,$2,'admin')",[login,await hash(password)])
+let cookie=''
+async function call(path,body,method=body?'POST':'GET'){
+const r=await fetch('http://127.0.0.1:'+server.address().port+'/api/'+path,{method,headers:{cookie,'X-Horitech':'1','Content-Type':'application/json'},body:JSON.stringify(body)})
+if(r.headers.has('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0]
+const data=await r.json()
+if(r.status>=500)assert.fail(JSON.stringify(data))
+return {...data,status:r.status}
+}
+assert.equal((await call('snapshot')).status,401)
+await call('login',{login,password})
+const p={code:login,name:'Teste',description:'',category:'teste',maker:'',machines:'',gauge:'',location:'',photo:'',price:'1.42',minimum:1}
+const product=(await call('products',p)).id
+assert.ok(product)
+const move=delta=>call('movements',{product,delta,reason:'teste'})
+const order=quantity=>call('requests',{product,quantity,requester:'teste'})
+const resolve=(id,status='atendida')=>call('requests/'+id,{status},'PATCH')
+const race=async fn=>assert.deepEqual((await Promise.all([fn(),fn()])).map(r=>r.status).sort(),[200,409])
+await t.test('código único e validação',async()=>{
+assert.equal((await call('products',p)).status,409)
+assert.equal((await move(0)).status,400)
+})
+await t.test('saídas concorrentes',async()=>{
+await move(10);await race(()=>move(-6))
+})
+await t.test('rollback por saldo e baixa única',async()=>{
+const {id}=await order(5)
+assert.equal((await resolve(id)).status,409)
+await move(1)
+await race(()=>resolve(id))
+const s=await call('snapshot')
+assert.equal(s.products.find(p=>p.id===product).stock,0)
+assert.equal(s.movements.filter(m=>m.request===id).length,1)
+})
+await t.test('pendência, cancelamento e inativação',async()=>{
+const {id}=await order(2)
+const off=()=>call('products/'+product,{},'DELETE')
+assert.equal((await off()).status,409)
+await resolve(id,'cancelada')
+assert.equal((await resolve(id)).status,409)
+assert.equal((await off()).active,false)
+assert.equal((await move(1)).status,409)
+})
+await t.test('perfil e sessão',async()=>{
+await pool.query("update users set role='operator' where login=$1",[login])
+assert.equal((await call('products',p)).status,403)
+await call('logout',{})
+assert.equal((await call('me')).status,401)
+})
+})
