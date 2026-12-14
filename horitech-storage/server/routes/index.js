@@ -1,0 +1,12 @@
+const router=require('express').Router()
+const c=require('../controllers')
+const {admin}=require('../middlewares/auth')
+router.get('/products',c.products)
+router.get('/snapshot',c.snapshot)
+router.post('/products',admin,c.save)
+router.put('/products/:id',admin,c.save)
+router.delete('/products/:id',admin,c.deactivate)
+router.post('/movements',c.move)
+router.post('/requests',c.order)
+router.patch('/requests/:id',admin,c.resolve)
+module.exports=router
