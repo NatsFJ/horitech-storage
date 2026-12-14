@@ -5,7 +5,26 @@ const auth = require('./controllers/auth')
 const { session } = require('./middlewares/auth')
 const app = express()
 app.use(require('helmet')())
-app.get('/', (_, res) => res.send('API da Horitec Storage'))
+if (process.env.SERVE_UI === 'true') {
+  const dist = require('node:path').resolve(__dirname, '../dist')
+  const index = require('node:path').join(dist, 'index.html')
+  require('node:fs').accessSync(index)
+  app.use(express.static(dist, { index: false }))
+  app.get(
+    [
+      '/',
+      '/dashboard',
+      '/estoque',
+      '/movimentacoes',
+      '/solicitacoes',
+      '/relatorios',
+    ],
+    (_, res) =>
+      res.sendFile(index, { headers: { 'Cache-Control': 'no-cache' } }),
+  )
+} else {
+  app.get('/', (_, res) => res.send('API da Horitec Storage'))
+}
 app.get('/health', async (_req, res) => {
   await require('./database').pool.query(
     'select id from horitech.products limit 0',

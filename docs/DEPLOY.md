@@ -35,7 +35,9 @@ Troque `gestor` pelo login individual, entre 2 e 50 caracteres minúsculos, díg
 
 ## 3. API no Render
 
-O `render.yaml` na raiz propõe um serviço Node com plano gratuito e publicação automática desligada. Revise a disponibilidade do plano antes de usar o Blueprint. Para configuração manual, escolha `horitech-storage/server` como raiz, Node 24, build `npm ci`, início `npm start` e verificação de saúde `/health`. O endpoint lê o catálogo sem retornar registros. Não grave fotos em disco efêmero.
+O Blueprint da raiz serve interface e API no mesmo domínio, usando `SERVE_UI=true`. Esse modo evita depender de um segundo provedor de frontend. Se for publicar antes de integrar o PR, selecione a branch `feat/production-ready` como origem do Blueprint e do serviço. Confirme o commit antes de publicar. O build parte de `horitech-storage` e inclui dependências de desenvolvimento para compilar o Vite. Execute as migrations e crie a conta inicial em ambiente seguro antes de abrir acesso. A aplicação publicada não oferece cadastro inicial público.
+
+O `render.yaml` na raiz propõe um serviço Node com plano gratuito e publicação automática desligada. Revise a disponibilidade do plano antes de usar o Blueprint. Para configurar somente a API com a interface na Vercel, deixe `SERVE_UI` desativada e escolha `horitech-storage/server` como raiz, Node 24, build `npm ci`, início `npm start` e verificação de saúde `/health`. O endpoint lê o catálogo sem retornar registros. Não grave fotos em disco efêmero.
 
 | Variável | Onde | Valor |
 |---|---|---|
@@ -49,7 +51,9 @@ O `render.yaml` na raiz propõe um serviço Node com plano gratuito e publicaç�
 
 Confirme `GET /health` com resposta 200 e `GET /api/me` sem sessão com 401. O cookie HttpOnly e SameSite Strict dura oito horas. As escritas exigem JSON e um cabeçalho personalizado. Há limite persistente por conta de 10 tentativas em 15 minutos. O limite adicional em memória considera o endereço da conexão imediata, que pode ser compartilhado por clientes do proxy. Verifique bloqueios em homologação e monitore respostas 429 e 503. Dois cálculos simultâneos de senha podem consumir cerca de 256 MiB além do Node.
 
-## 4. Interface na Vercel
+## 4. Interface na Vercel (opcional)
+
+Com o Blueprint unificado, pule esta etapa e teste as URLs do próprio Render. Para uso empresarial na Vercel, use apenas um plano que permita uso comercial. O plano Hobby é voltado ao uso pessoal não comercial.
 
 1. Escolha `horitech-storage` como raiz do projeto, Vite, Node 24, instalação `npm ci`, build `npm run build` e saída `dist`.
 2. **Substitua `https://api.example.invalid` em `horitech-storage/vercel.json` pelo domínio HTTPS real do Render** mantendo `/api/:path*`. O endereço inicial é deliberadamente inválido. Confira o destino em revisão antes da publicação. Nunca direcione uma prévia pública a um banco real. Mantenha a regra da API antes da regra do React Router.
