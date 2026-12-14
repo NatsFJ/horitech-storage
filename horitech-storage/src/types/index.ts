@@ -25,6 +25,8 @@ export interface Movement {
   created: string
   login: string
   reason: string
+  product_code: string | null
+  product_name: string | null
   delta: number
 }
 export interface Order {

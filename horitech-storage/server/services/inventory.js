@@ -4,7 +4,7 @@ return item
 }
 async function move(db,{product,delta,reason},user,request=null){
 ensure((await db.query('update products set stock=stock+$2 where id=$1 and active and stock+$2>=0',[product,delta])).rowCount,'Saldo insuficiente ou produto inativo.')
-return (await db.query('insert into movements(product,delta,reason,owner,request) values($1,$2,$3,$4,$5) returning *',[product,delta,reason,user,request])).rows[0]
+return (await db.query('insert into movements(product,delta,reason,owner,request,product_code,product_name) select id,$2,$3,$4,$5,code,name from products where id=$1 returning *',[product,delta,reason,user,request])).rows[0]
 }
 async function lock(db,id){
 ensure((await db.query('select id from products where id=$1 and active for update',[id])).rowCount)

@@ -1,8 +1,7 @@
 const express=require('express')
 const {rateLimit}=require('express-rate-limit')
 const {z}=require('zod')
-const {pool}=require('./database')
-const {random,digest,matches}=require('./services/auth')
+const auth=require('./controllers/auth')
 const {session}=require('./middlewares/auth')
 const app=express()
 app.use(require('helmet')())
@@ -12,25 +11,18 @@ res.set('Cache-Control','no-store')
 if(req.method!=='GET'&&(!req.is('application/json')||req.get('X-Horitech')!=='1'))return res.status(403).json({error:'Origem inválida.'})
 next()
 })
-app.post('/api/login',express.json({limit:'2kb'}),rateLimit({windowMs:900000,limit:10,skipSuccessfulRequests:true,message:{error:'Muitas tentativas. Aguarde 15 minutos.'}}),async(req,res)=>{
-const {login,password}=z.object({login:z.string().trim().max(50),password:z.string().max(128)}).parse(req.body)
-const user=(await pool.query('select * from users where login=$1',[login])).rows[0]
-if(!await matches(password,user?.hash))return res.status(401).json({error:'Usuário ou senha inválidos.'})
-const token=random()
-await pool.query('delete from sessions where expires<=now()')
-await pool.query("insert into sessions values($1,$2,now()+interval '8 hours')",[digest(token),user.id])
-res.cookie('sid',token,{httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production',maxAge:28800000}).json({login,role:user.role})
-})
+app.post('/api/login',rateLimit({
+windowMs:900000,limit:60,skipSuccessfulRequests:true,
+keyGenerator:req=>req.socket.remoteAddress,
+message:{error:'Muitas tentativas. Aguarde 15 minutos.'}
+}),express.json({limit:'2kb'}),auth.login)
 app.use(session)
-app.use(['/api/requests','/api/movements','/requests','/movements'],express.json({limit:'16kb'}))
 app.get('/api/me',(req,res)=>res.json(req.user))
-app.post('/api/logout',async(req,res)=>{
-await pool.query('delete from sessions where token=$1',[req.token])
-res.clearCookie('sid').json({})
-})
-app.use(['/api','/'],require('./routes'))
+app.post('/api/logout',auth.logout)
+app.use('/api',require('./routes'))
+app.get('/products',require('./controllers').products)
 app.use((err,req,res,_next)=>{
-if(err instanceof z.ZodError||err.status===400||err.status===413||err.code==='22003')return res.status(400).json({error:'Verifique os campos, limites e formatos.'})
+if(err instanceof z.ZodError||err.status===400||err.status===413||['22003','22021'].includes(err.code))return res.status(400).json({error:'Verifique os campos, limites e formatos.'})
 if(err.code==='23505')return res.status(409).json({error:'Registro duplicado.'})
 if(err.business)return res.status(409).json({error:err.message})
 console.error('Erro interno',err.code||err.name)

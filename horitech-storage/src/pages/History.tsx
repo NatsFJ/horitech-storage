@@ -63,7 +63,7 @@ export default function History({
   const rows = list.map((m) => [
     date(m.created),
     m.delta > 0 ? 'Entrada' : 'Saída',
-    products.get(m.product)!.name + ' (' + products.get(m.product)!.code + ')',
+    (m.product_name??products.get(m.product)!.name) + ' (' + (m.product_code??products.get(m.product)!.code) + ')',
     m.delta,
     m.login,
     m.reason,
