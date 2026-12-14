@@ -1,3 +1,4 @@
+if (process.argv.includes('--test-db')) require('./use-test-db')
 const { pool, transaction } = require('./')
 const fs = require('node:fs')
 const dir = __dirname + '/migrations/'
@@ -17,4 +18,12 @@ transaction(async (db) => {
     )
       await db.query(fs.readFileSync(dir + file, 'utf8'))
   }
-}).finally(() => pool.end())
+})
+  .catch((error) => {
+    console.error(
+      'Migration não aplicada. Confira a conexão e as permissões.',
+      error.code || error.name,
+    )
+    process.exitCode = 1
+  })
+  .finally(() => pool.end())

@@ -1,11 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-if (
-  !process.env.TEST_DATABASE_URL ||
-  process.env.TEST_DATABASE_URL === process.env.DATABASE_URL
-)
-  throw Error('Use TEST_DATABASE_URL isolada e migrada')
-process.env.DATABASE_URL = process.env.TEST_DATABASE_URL
+require('./database/use-test-db')
 const { pool } = require('./database')
 const { random, hash } = require('./services/auth')
 test('API PostgreSQL', async (t) => {

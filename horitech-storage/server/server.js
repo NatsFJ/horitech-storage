@@ -6,6 +6,12 @@ const { session } = require('./middlewares/auth')
 const app = express()
 app.use(require('helmet')())
 app.get('/', (_, res) => res.send('API da Horitec Storage'))
+app.get('/health', async (_req, res) => {
+  await require('./database').pool.query(
+    'select id from horitech.products limit 0',
+  )
+  res.json({ ok: true })
+})
 app.use((req, res, next) => {
   res.set('Cache-Control', 'no-store')
   if (

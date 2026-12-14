@@ -4,10 +4,11 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "node --test",
+    "test": "node --env-file-if-exists=.env --test",
     "migrate": "node --env-file-if-exists=.env database/migrate.js",
     "start": "node --env-file-if-exists=.env server.js",
-    "user": "node --env-file-if-exists=.env database/user.js"
+    "user": "node --env-file-if-exists=.env database/user.js",
+    "migrate:test": "node --env-file-if-exists=.env database/migrate.js --test-db"
   },
   "keywords": [],
   "author": "",
