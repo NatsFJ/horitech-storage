@@ -1,32 +1,52 @@
-const express=require('express')
-const {rateLimit}=require('express-rate-limit')
-const {z}=require('zod')
-const auth=require('./controllers/auth')
-const {session}=require('./middlewares/auth')
-const app=express()
+const express = require('express')
+const { rateLimit } = require('express-rate-limit')
+const { z } = require('zod')
+const auth = require('./controllers/auth')
+const { session } = require('./middlewares/auth')
+const app = express()
 app.use(require('helmet')())
-app.get('/',(_,res)=>res.send('API da Horitec Storage'))
-app.use((req,res,next)=>{
-res.set('Cache-Control','no-store')
-if(req.method!=='GET'&&(!req.is('application/json')||req.get('X-Horitech')!=='1'))return res.status(403).json({error:'Origem inválida.'})
-next()
+app.get('/', (_, res) => res.send('API da Horitec Storage'))
+app.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store')
+  if (
+    req.method !== 'GET' &&
+    (!req.is('application/json') || req.get('X-Horitech') !== '1')
+  )
+    return res.status(403).json({ error: 'Origem inválida.' })
+  next()
 })
-app.post('/api/login',rateLimit({
-windowMs:900000,limit:60,skipSuccessfulRequests:true,
-keyGenerator:req=>req.socket.remoteAddress,
-message:{error:'Muitas tentativas. Aguarde 15 minutos.'}
-}),express.json({limit:'2kb'}),auth.login)
+app.post(
+  '/api/login',
+  rateLimit({
+    windowMs: 900000,
+    limit: 60,
+    skipSuccessfulRequests: true,
+    keyGenerator: (req) => req.socket.remoteAddress,
+    message: { error: 'Muitas tentativas. Aguarde 15 minutos.' },
+  }),
+  express.json({ limit: '2kb' }),
+  auth.login,
+)
 app.use(session)
-app.get('/api/me',(req,res)=>res.json(req.user))
-app.post('/api/logout',auth.logout)
-app.use('/api',require('./routes'))
-app.get('/products',require('./controllers').products)
-app.use((err,req,res,_next)=>{
-if(err instanceof z.ZodError||err.status===400||err.status===413||['22003','22021'].includes(err.code))return res.status(400).json({error:'Verifique os campos, limites e formatos.'})
-if(err.code==='23505')return res.status(409).json({error:'Registro duplicado.'})
-if(err.business)return res.status(409).json({error:err.message})
-console.error('Erro interno',err.code||err.name)
-res.status(500).json({error:'Falha interna.'})
+app.get('/api/me', (req, res) => res.json(req.user))
+app.post('/api/logout', auth.logout)
+app.use('/api', require('./routes'))
+app.get('/products', require('./controllers').products)
+app.use((err, req, res, _next) => {
+  if (
+    err instanceof z.ZodError ||
+    err.status === 400 ||
+    err.status === 413 ||
+    ['22003', '22021'].includes(err.code)
+  )
+    return res
+      .status(400)
+      .json({ error: 'Verifique os campos, limites e formatos.' })
+  if (err.code === '23505')
+    return res.status(409).json({ error: 'Registro duplicado.' })
+  if (err.business) return res.status(409).json({ error: err.message })
+  console.error('Erro interno', err.code || err.name)
+  res.status(500).json({ error: 'Falha interna.' })
 })
-if(require.main===module)app.listen(process.env.PORT||3000)
-module.exports=app
+if (require.main === module) app.listen(process.env.PORT || 3000)
+module.exports = app

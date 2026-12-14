@@ -49,6 +49,7 @@ export type Action =
   | 'Saída'
   | 'Solicitar peça'
   | 'Novo produto'
+  | 'Ajustar estoque'
   | 'Editar'
   | 'Desativar'
   | 'Atender'

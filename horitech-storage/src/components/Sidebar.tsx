@@ -1,5 +1,13 @@
 import { Link } from 'react-router-dom'
-import { Box, X, LogIn, LogOut, ArrowRightLeft, Pencil } from 'lucide-react'
+import {
+  Box,
+  X,
+  LogIn,
+  LogOut,
+  ArrowRightLeft,
+  SlidersHorizontal,
+  Pencil,
+} from 'lucide-react'
 import JsBarcode from 'jsbarcode'
 import type { Open, Product } from '../types'
 import { money } from '../services/api'
@@ -26,7 +34,16 @@ export default function Sidebar({
       </button>
       <div className="flex items-center gap-4 pr-6">
         {p.photo || p.version ? (
-          <img width="90" referrerPolicy="no-referrer" alt={p.name} src={p.version?'/api/products/'+p.id+'/photo?v='+p.version:p.photo} />
+          <img
+            width="90"
+            referrerPolicy="no-referrer"
+            alt={p.name}
+            src={
+              p.version
+                ? '/api/products/' + p.id + '/photo?v=' + p.version
+                : p.photo
+            }
+          />
         ) : (
           <Box size={62} />
         )}
@@ -95,6 +112,10 @@ export default function Sidebar({
       </Link>
       {admin && p.active && (
         <>
+          <button onClick={() => open('Ajustar estoque', p)}>
+            <SlidersHorizontal />
+            Ajustar estoque
+          </button>
           <button onClick={() => open('Editar', p)}>
             <Pencil />
             Editar informações

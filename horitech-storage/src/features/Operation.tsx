@@ -3,7 +3,7 @@ import { useRef, useEffect } from 'react'
 import { X } from 'lucide-react'
 import { api, client } from '../services/api'
 import type { Action, Product, Order } from '../types'
-import {compress} from '../services/photo'
+import { compress } from '../services/photo'
 const fields = {
   code: 'Código',
   name: 'Nome',
@@ -40,14 +40,27 @@ export default function Operation({
     mutationFn: async (f: FormData) => {
       const values = Object.fromEntries(f)
       if (edit) {
-        const {file,removeUpload,...product}=values
-        const upload=file instanceof File && file.size?await compress(file):undefined
+        const { file, removeUpload, ...product } = values
+        const upload =
+          file instanceof File && file.size ? await compress(file) : undefined
         return api(
           p ? 'products/' + p.id : 'products',
-          { ...product, upload, removeUpload:!!removeUpload, minimum: Number(values.minimum) },
+          {
+            ...product,
+            upload,
+            removeUpload: !!removeUpload,
+            minimum: Number(values.minimum),
+          },
           p ? 'PUT' : 'POST',
         )
       }
+      if (a === 'Ajustar estoque' && p)
+        return api('adjustments', {
+          product: p.id,
+          expected: p.stock,
+          counted: Number(values.counted),
+          reason: values.reason,
+        })
       if (a === 'Desativar') return api('products/' + p?.id, {}, 'DELETE')
       if (order)
         return api(
@@ -126,15 +139,44 @@ export default function Operation({
                 />
               </label>
             ))}
-            <label className="sm:col-span-2">Ou envie uma foto (substitui o link, até 15 MB)
-            <input type="file" name="file" accept="image/png,image/jpeg,image/webp"/></label>
-            {p?.version && <label><input style={{width:'auto'}} type="checkbox" name="removeUpload"/> Remover foto salva</label>}
+            <label className="sm:col-span-2">
+              Ou envie uma foto (substitui o link, até 15 MB)
+              <input
+                type="file"
+                name="file"
+                accept="image/png,image/jpeg,image/webp"
+              />
+            </label>
+            {p?.version && (
+              <label>
+                <input
+                  style={{ width: 'auto' }}
+                  type="checkbox"
+                  name="removeUpload"
+                />{' '}
+                Remover foto salva
+              </label>
+            )}
           </div>
         ) : order ? (
           <p>
             {order.quantity} un • {p?.name} para {order.requester}.{' '}
             {a === 'Atender' && 'O saldo será reduzido.'}
           </p>
+        ) : a === 'Ajustar estoque' ? (
+          <>
+            <p>
+              {p?.name} • Saldo atual de {p?.stock} un
+            </p>
+            <label>
+              Contagem física
+              <input required type="number" min="0" name="counted" />
+            </label>
+            <label>
+              Motivo
+              <input required name="reason" />
+            </label>
+          </>
         ) : a === 'Desativar' ? (
           <p>Desativar {p?.name}? O histórico será preservado.</p>
         ) : (
