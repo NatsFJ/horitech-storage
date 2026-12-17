@@ -96,7 +96,7 @@ export default function MainLayout({
         <NavLink className="brand" to="/dashboard">
           <img alt="Horitec" width="52" src="/favicon.svg" />
           <strong>
-            HORITECH<small>STORAGE</small>
+            HORITEC<small>STORAGE</small>
           </strong>
         </NavLink>
         <nav>

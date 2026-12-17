@@ -1,4 +1,4 @@
-# Horitech Storage em demonstração
+# Horitec Storage em demonstração
 
 Estas são capturas da aplicação executada localmente. Peças, valores, usuários e movimentações são exemplos de uma base isolada. Nenhum dado representa o estoque real da empresa.
 

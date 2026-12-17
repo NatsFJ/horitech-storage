@@ -1,4 +1,4 @@
-# Horitech no Wi-Fi da empresa
+# Horitec no Wi-Fi da empresa
 
 Um PC Windows ligado, sem suspensão, atende todos os celulares. PostgreSQL, fotos, API e interface ficam nesse PC. A instalação inicial requer internet para baixar dependências. Depois o roteador e o PC podem operar sem acesso externo. Use uma rede privada de confiança, sem isolamento entre os dispositivos. Mantenha a rede de visitantes separada e evite redirecionar portas do roteador.
 
@@ -34,8 +34,8 @@ Ainda em `server`, execute os comandos abaixo. O mkcert adiciona uma autoridade 
 mkcert -install
 New-Item -ItemType Directory -Force tls
 mkcert -cert-file tls/servidor.pem -key-file tls/chave.pem 192.168.1.50
-Copy-Item (Join-Path (mkcert -CAROOT) 'rootCA.pem') tls/Horitech.crt
-Get-FileHash tls/Horitech.crt
+Copy-Item (Join-Path (mkcert -CAROOT) 'rootCA.pem') tls/Horitec.crt
+Get-FileHash tls/Horitec.crt
 npm.cmd run migrate
 ```
 
@@ -58,16 +58,16 @@ Para um operador, repita trocando `gestor admin` por um login único e `operator
 Em PowerShell como administrador, com a rede da empresa configurada como privada, libere somente a porta da aplicação para a sub-rede local.
 
 ```powershell
-New-NetFirewallRule -DisplayName 'Horitech LAN' -Direction Inbound -Action Allow -Protocol TCP -LocalAddress 192.168.1.50 -LocalPort 8443 -RemoteAddress LocalSubnet -Profile Private
+New-NetFirewallRule -DisplayName 'Horitec LAN' -Direction Inbound -Action Allow -Protocol TCP -LocalAddress 192.168.1.50 -LocalPort 8443 -RemoteAddress LocalSubnet -Profile Private
 ```
 
 ## Abrir e instalar
 
 1. Dê dois cliques em **Iniciar.cmd** na pasta acima de server. Mantenha a janela aberta. Após reiniciar o PC, abra o arquivo novamente. Para parar, pressione Ctrl+C.
 2. No PC, abra o endereço impresso, por exemplo `https://192.168.1.50:8443`. Acesse com `gestor`. A rota `/health` deve devolver `{"ok":true}`.
-3. Transfira **somente server/tls/Horitech.crt** por cabo ou canal confiável aos aparelhos autorizados. Essa autoridade pode validar outros sites. Proteja o PC e nunca envie `rootCA-key.pem` ou `chave.pem`. Remova a confiança dos aparelhos ao encerrar o uso.
-4. **Android** — Em Configurações, procure “Instalar certificado”, selecione certificado de CA e escolha Horitech.crt. No Chrome, abra o endereço HTTPS do PC. No menu ⋮ toque em **Adicionar à tela inicial → Instalar**.
-5. **iPhone** — Abra Horitech.crt e instale o perfil em Ajustes → Geral → VPN e Gerenciamento de Dispositivo. Em Geral → Sobre → Ajustes de Confiança de Certificado, habilite a confiança na CA instalada. No Safari, abra o endereço e toque em **Compartilhar → Adicionar à Tela de Início**.
+3. Transfira **somente server/tls/Horitec.crt** por cabo ou canal confiável aos aparelhos autorizados. Essa autoridade pode validar outros sites. Proteja o PC e nunca envie `rootCA-key.pem` ou `chave.pem`. Remova a confiança dos aparelhos ao encerrar o uso.
+4. **Android** — Em Configurações, procure “Instalar certificado”, selecione certificado de CA e escolha Horitec.crt. No Chrome, abra o endereço HTTPS do PC. No menu ⋮ toque em **Adicionar à tela inicial → Instalar**.
+5. **iPhone** — Abra Horitec.crt e instale o perfil em Ajustes → Geral → VPN e Gerenciamento de Dispositivo. Em Geral → Sobre → Ajustes de Confiança de Certificado, habilite a confiança na CA instalada. No Safari, abra o endereço e toque em **Compartilhar → Adicionar à Tela de Início**.
 
 Se houver alerta de certificado, interrompa o login e confira IP, data e autoridade instalada. Para renovar, repita o comando de geração do certificado com a mesma CA e reinicie o servidor. Se mudar o IP, atualize também o .env, a regra de firewall e o atalho no celular.
 

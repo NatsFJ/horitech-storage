@@ -26,6 +26,6 @@ const server = createServer(
 )
 server.listen(Number(process.env.LAN_PORT || 8443), ip, () => {
   console.log(
-    'Horitech disponível em https://' + ip + ':' + server.address().port,
+    'Horitec disponível em https://' + ip + ':' + server.address().port,
   )
 })

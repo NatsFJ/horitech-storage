@@ -2,7 +2,7 @@
 const cacheName = 'horitech-rede-v1'
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(cacheName).then((cache) => cache.add('/rede.html')),
+    caches.open(cacheName).then((cache) => cache.add(new Request('/rede.html', { cache: 'reload' }))),
   )
 })
 self.addEventListener('activate', (event) => {

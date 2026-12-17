@@ -25,7 +25,7 @@ function csv(rows: (string | number)[][]) {
   )
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = 'horitech.csv'
+  a.download = 'horitec.csv'
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }

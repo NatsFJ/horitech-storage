@@ -1,4 +1,4 @@
-# Guia para aprender com o Horitech Storage
+# Guia para aprender com o Horitec Storage
 
 Use a [instalação local](../README.md) e dados de teste. Faça cada exercício em uma branch própria, sem auxílio de IA. Primeiro escreva o resultado esperado, depois programe, rode o teste e explique a solução em voz alta.
 

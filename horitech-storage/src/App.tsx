@@ -38,7 +38,7 @@ function Gate() {
           }}
         >
           <img src="/favicon.svg" width="88" />
-          <h1>Horitech Storage</h1>
+          <h1>Horitec Storage</h1>
           <label>
             Usuário
             <input required name="login" autoComplete="username" />

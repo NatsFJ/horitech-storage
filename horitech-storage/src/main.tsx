@@ -11,6 +11,6 @@ createRoot(document.getElementById('root')!).render(
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {
-    console.warn('A instalação local do Horitech está indisponível.')
+    console.warn('A instalação local do Horitec está indisponível.')
   })
 }

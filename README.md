@@ -1,4 +1,4 @@
-# Horitech Storage
+# Horitec Storage
 
 [Instalar na rede da empresa e no celular (Windows + PWA)](docs/REDE.md)
 
