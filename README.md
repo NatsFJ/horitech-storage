@@ -1,5 +1,7 @@
 # Horitech Storage
 
+[Instalar na rede da empresa e no celular (Windows + PWA)](docs/REDE.md)
+
 Sistema de estoque para a equipe de manutenção e venda de peças da Horitec. A central mostra saldos, mínimos, valor atual, solicitações e movimentos. As alterações de saldo ficam registradas com responsável, motivo e data.
 
 [Ver demonstração no computador e celular](docs/DEMO.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Banco](docs/DATABASE.md) · [API](docs/API.md) · [Guia de estudo](docs/LEARNING_GUIDE.md) · [Publicação](docs/DEPLOY.md)
