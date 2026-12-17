@@ -1,6 +1,9 @@
 import { QueryClient } from '@tanstack/react-query'
 export const client = new QueryClient({
-  defaultOptions: { queries: { retry: false } },
+  defaultOptions: {
+    queries: { retry: false, networkMode: 'always' },
+    mutations: { retry: false, networkMode: 'always' },
+  },
 })
 export async function api<T>(
   path: string,
@@ -8,9 +11,16 @@ export async function api<T>(
   method = body ? 'POST' : 'GET',
 ): Promise<T> {
   const res = await fetch('/api/' + path, {
+    signal: AbortSignal.timeout(45000),
     method,
     headers: { 'Content-Type': 'application/json', 'X-Horitech': '1' },
     body: JSON.stringify(body),
+  }).catch(() => {
+    throw Error(
+      method === 'GET'
+        ? 'Servidor indisponível. Verifique a rede.'
+        : 'Sem confirmação do servidor. Confira os registros antes de repetir.',
+    )
   })
   if (res.status === 401 && path !== 'login') {
     client.removeQueries({ queryKey: ['snapshot'] })

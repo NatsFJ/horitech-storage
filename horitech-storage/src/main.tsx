@@ -8,3 +8,9 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </BrowserRouter>,
 )
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {
+    console.warn('A instalação local do Horitech está indisponível.')
+  })
+}
