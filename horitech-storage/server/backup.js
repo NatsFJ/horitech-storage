@@ -151,5 +151,13 @@ module.exports = { status, space, prune, local }
 module.exports.monitor = () => {
   const { last, error, external, copied, externalDisk } = status()
   const disk = space(process.env.LOCALAPPDATA || require('node:os').homedir())
-  return { last, error, external, copied, externalDisk, disk }
+  return {
+    last,
+    error,
+    external,
+    copied,
+    externalDisk,
+    disk,
+    stale: !last || Date.now() - last > 36 * 3600000,
+  }
 }

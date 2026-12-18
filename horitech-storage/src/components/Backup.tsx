@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../services/api'
 type Status = {
+  stale: boolean
   last?: number
   error?: string
   disk: { low: boolean; free: number }
@@ -15,7 +16,6 @@ export default function Backup() {
   })
   if (isError) return <p role="alert">Monitor de backup indisponível.</p>
   if (!data) return null
-  const stale = !data.last || Date.now() - data.last > 36 * 3600000
   return (
     <div className="panel p-3 text-sm">
       <strong>Backup local </strong>
@@ -27,7 +27,7 @@ export default function Backup() {
       )}
       <div role="alert" className="red">
         {data.error && 'Falha no backup — ' + data.error + '. '}
-        {stale && 'Sem backup confirmado nas últimas 36 h. '}
+        {data.stale && 'Sem backup confirmado nas últimas 36 h. '}
         {data.disk.low && 'Pouco espaço livre.'}
       </div>
     </div>
