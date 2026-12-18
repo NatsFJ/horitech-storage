@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../services/api'
 type Status = {
+  cloud?: boolean
   stale: boolean
   last?: number
   error?: string
@@ -16,6 +17,8 @@ export default function Backup() {
   })
   if (isError) return <p role="alert">Monitor de backup indisponível.</p>
   if (!data) return null
+  if (data.cloud)
+    return <p>Ambiente online • O backup do PC cobre apenas a base local.</p>
   return (
     <div className="panel p-3 text-sm">
       <strong>Backup local </strong>

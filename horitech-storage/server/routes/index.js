@@ -6,7 +6,11 @@ router.get('/products', c.products)
 router.get('/snapshot', c.snapshot)
 router.get(['/history', '/requests'], c.pages)
 router.get('/backup', admin, (_, res) =>
-  res.json(require('../backup').monitor()),
+  res.json(
+    process.env.RENDER === 'true'
+      ? { cloud: true }
+      : require('../backup').monitor(),
+  ),
 )
 router.post(
   '/products',

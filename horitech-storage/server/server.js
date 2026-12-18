@@ -9,6 +9,23 @@ if (process.env.SERVE_UI === 'true') {
   const dist = require('node:path').resolve(__dirname, '../dist')
   const index = require('node:path').join(dist, 'index.html')
   require('node:fs').accessSync(index)
+  if (process.env.RENDER === 'true') {
+    const manifest = JSON.parse(
+      require('node:fs').readFileSync(
+        require('node:path').join(dist, 'manifest.webmanifest'),
+        'utf8',
+      ),
+    )
+    app.get('/manifest.webmanifest', (_, res) =>
+      res
+        .type('application/manifest+json')
+        .send({
+          ...manifest,
+          name: 'Horitec Storage Online',
+          short_name: 'Horitec Online',
+        }),
+    )
+  }
   app.use(express.static(dist, { index: false }))
   app.get(
     [
