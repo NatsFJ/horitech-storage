@@ -1,3 +1,4 @@
+import { Pager } from '../components/Pager'
 import { useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { ChevronRight, CheckSquare, Square } from 'lucide-react'
@@ -21,18 +22,23 @@ export default function Estoque({
   const filter = params.get('filtro') || 'todos'
   const [category, change] = useState('')
   const [term, search] = useState('')
-  const moved = new Set(data.movements.map((m) => m.product))
+  const [offset, jump] = useState({ key: '', page: 0 })
+  const key = JSON.stringify([term, category, filter])
   const list = data.products.filter(
     (x) =>
       (filter === 'inativos' ? !x.active : x.active) &&
       (!category || category === x.category) &&
       (filter !== 'baixo' || x.stock <= x.minimum) &&
-      (filter !== 'parado' || !moved.has(x.id)) &&
+      (filter !== 'parado' || !x.moved) &&
       [x.name, x.code, x.maker, x.location, x.gauge, x.machines, x.description]
         .join(' ')
         .toLowerCase()
         .includes(term.toLowerCase()),
   )
+  const page =
+    offset.key === key
+      ? Math.min(offset.page, Math.max(0, Math.ceil(list.length / 50) - 1))
+      : 0
   return (
     <section className="panel">
       <div className="row tabs">
@@ -94,7 +100,7 @@ export default function Estoque({
             </tr>
           </thead>
           <tbody>
-            {list.map((x) => (
+            {list.slice(page * 50, page * 50 + 50).map((x) => (
               <tr
                 key={x.id}
                 className={p?.id === x.id ? 'selected' : ''}
@@ -143,6 +149,15 @@ export default function Estoque({
               : 'Aguardando cadastro de peças.'}
         </p>
       )}
+      <Pager
+        page={page}
+        back={() => jump({ key, page: page - 1 })}
+        more={
+          list.length > (page + 1) * 50
+            ? () => jump({ key, page: page + 1 })
+            : undefined
+        }
+      />{' '}
     </section>
   )
 }

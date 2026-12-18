@@ -9,6 +9,7 @@ const id = (req) => schema.id.parse(Number(req.params.id))
 module.exports = {
   products: async (_, res) => res.json((await pool.query(repo.products)).rows),
   snapshot: run(repo.snapshot),
+  pages: run(require('../repositories/pages')),
   photo: async (req, res) => {
     const result = await pool.query(
       'select image from product_photos where product=$1',

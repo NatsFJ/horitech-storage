@@ -18,6 +18,7 @@ export interface Product {
   price: string
   minimum: number
   active: boolean
+  moved: boolean
 }
 export interface Movement {
   id: number
@@ -41,7 +42,7 @@ export interface Order {
 export interface Snapshot {
   products: Product[]
   movements: Movement[]
-  requests: Order[]
+  pending: number
   value: string
 }
 export type Action =

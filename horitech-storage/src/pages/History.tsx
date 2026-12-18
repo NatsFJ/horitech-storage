@@ -1,8 +1,11 @@
+import { Pager } from '../components/Pager'
+import { usePages } from '../hooks/usePages'
+import type { Movement } from '../types'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRightLeft, Download } from 'lucide-react'
 import type { Snapshot } from '../types'
-import { date, day, money } from '../services/api'
+import { date, api, money } from '../services/api'
 function csv(rows: (string | number)[][]) {
   const blob = new Blob(
     [
@@ -43,24 +46,20 @@ export default function History({
   const [from, start] = useState(''),
     [to, end] = useState('')
   const products = new Map(data.products.map((p) => [p.id, p]))
-  const list = recent
-    ? data.movements.slice(0, 4)
-    : data.movements.filter(
-        (m) =>
-          (!id || m.product === Number(id)) &&
-          (!from || day(m.created) >= from) &&
-          (!to || day(m.created) <= to),
-      )
-  const totals = new Map<number, number>()
-  for (const m of list)
-    totals.set(m.product, (totals.get(m.product) || 0) + Math.abs(m.delta))
-  const rank = [...totals]
-    .sort((a, b) => b[1] - a[1])
-    .map(([key, n]) => [products.get(key)!.code, products.get(key)!.name, n])
+  const query = new URLSearchParams()
+  if (id) query.set('product', id)
+  if (from) query.set('from', from)
+  if (to) query.set('to', to)
+  const url = 'history?' + query
+  const result = usePages<Movement>(url + (report ? '&rank=1' : ''), !recent)
+  const list = recent ? data.movements : result.data?.items || []
+  const rank = result.data?.rank || []
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
   const critical = data.products
     .filter((p) => p.active && p.stock <= p.minimum)
     .map((p) => [p.code, p.name, p.stock, p.minimum])
-  const rows = list.map((m) => [
+  const row = (m: Movement) => [
     date(m.created),
     m.delta > 0 ? 'Entrada' : 'Saída',
     (m.product_name ?? products.get(m.product)!.name) +
@@ -70,7 +69,8 @@ export default function History({
     m.delta,
     m.login,
     m.reason,
-  ])
+  ]
+  const rows = list.map(row)
   const headers = [
     'Data e hora',
     'Operação',
@@ -114,23 +114,40 @@ export default function History({
             </label>
             {id && <button onClick={() => setParams({})}>Limpar peça ×</button>}
             <button
-              onClick={() =>
-                csv([
-                  headers,
-                  ...rows,
-                  ...(report
-                    ? [
-                        [],
-                        ['Valor atual (R$)', data.value],
-                        ['Código', 'Nome', 'Volume'],
-                        ...rank,
-                        [],
-                        ['Críticos', 'Nome', 'Saldo', 'Mínimo'],
-                        ...critical,
-                      ]
-                    : []),
-                ])
-              }
+              disabled={busy || !result.data || result.isError}
+              onClick={async () => {
+                setBusy(true)
+                setError(false)
+                try {
+                  const all: (string | number)[][] = []
+                  let next: number | null = null
+                  do {
+                    const batch: { items: Movement[]; next: number | null } =
+                      await api(url + (next ? '&before=' + next : ''))
+                    all.push(...batch.items.map(row))
+                    next = batch.next
+                  } while (next)
+                  csv([
+                    headers,
+                    ...all,
+                    ...(report
+                      ? [
+                          [],
+                          ['Valor atual (R$)', data.value],
+                          ['Código', 'Nome', 'Volume'],
+                          ...rank,
+                          [],
+                          ['Críticos', 'Nome', 'Saldo', 'Mínimo'],
+                          ...critical,
+                        ]
+                      : []),
+                  ])
+                } catch {
+                  setError(true)
+                } finally {
+                  setBusy(false)
+                }
+              }}
             >
               <Download />
               CSV
@@ -184,7 +201,12 @@ export default function History({
           </tbody>
         </table>
       </div>
-      {!rows.length && <p>Nenhuma movimentação registrada.</p>}
+      {!recent && <Pager {...result.pager} />}
+      {error && <p role="alert">Falha ao exportar. Tente novamente.</p>}
+      {!recent && result.isError && <p>Erro ao consultar o histórico.</p>}
+      {(recent || result.isSuccess) && !rows.length && (
+        <p>Nenhuma movimentação registrada.</p>
+      )}
     </section>
   )
 }

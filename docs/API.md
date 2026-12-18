@@ -11,7 +11,7 @@ O cliente usa caminhos relativos com prefixo `/api`. Em desenvolvimento o Expres
 | POST /api/login | Pública | `login` e `password`. Retorna login, perfil e cookie `sid` |
 | GET /api/me | Sessão | `id`, `login`, `role` |
 | POST /api/logout | Sessão | Envie `{}`. Invalida a sessão atual |
-| GET /api/snapshot | Sessão | `products`, `movements`, `requests` e `value` decimal em texto |
+| GET /api/snapshot | Sessão | Produtos com moved, quatro movimentos, pending e value decimal em texto |
 | GET /api/products | Sessão | Catálogo completo, inclusive inativos. `GET /products` continua disponível no Express com sessão |
 | GET /api/products/:id/photo | Sessão | Binário WebP ou 404 |
 | POST /api/products | Admin | Cadastro completo, saldo inicial zero |
@@ -51,3 +51,7 @@ A escrita bem-sucedida retorna HTTP 200 e o registro criado ou atualizado. Quant
 ## Erros
 
 A mensagem fica em `error`. 400 indica campos inválidos ou excesso de tamanho, 401 exige autenticação, 403 indica perfil ou cabeçalhos inválidos e 409 sinaliza conflito de negócio. Após um 409, confira o saldo e o pedido antes de reenviar. 429 indica limite de tentativas e 503 sinaliza capacidade de login ocupada. Em falhas internas, o servidor registra somente o tipo ou código do erro. Se a conexão cair durante uma escrita, verifique o histórico antes de repetir.
+
+## Paginação e backup
+
+GET /api/history e GET /api/requests exigem sessão. Receba até 50 itens em `items` e passe `next` como `before` na próxima consulta até receber null. A ordem é de ID decrescente. O histórico aceita product, from e to (datas ISO inclusivas em São Paulo) e rank=1 para totais do período completo. GET /api/backup exige administrador e retorna horários em milissegundos, falhas e espaço disponível em MiB.

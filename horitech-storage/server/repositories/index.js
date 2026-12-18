@@ -1,19 +1,19 @@
 const products =
-  'select p.*,f.version from products p left join product_photos f on f.product=p.id order by name,id'
+  'select p.*,exists(select 1 from movements where product=p.id) as moved,f.version from products p left join product_photos f on f.product=p.id order by name,id'
 async function snapshot(db) {
   await db.query('set transaction isolation level repeatable read, read only')
   return {
     products: (await db.query(products)).rows,
     movements: (
       await db.query(
-        'select m.*,u.login from movements m join users u on m.owner=u.id order by m.created desc,m.id desc',
+        'select m.*,u.login from movements m join users u on m.owner=u.id order by m.id desc limit 4',
       )
     ).rows,
-    requests: (
+    pending: (
       await db.query(
-        'select r.*,u.login from requests r join users u on r.owner=u.id order by r.id desc',
+        "select count(*)::int as n from requests where status='pendente'",
       )
-    ).rows,
+    ).rows[0].n,
     value: (
       await db.query(
         'select coalesce(sum(price*stock),0) as total from products where active',

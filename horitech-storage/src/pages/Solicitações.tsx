@@ -1,3 +1,6 @@
+import { Pager } from '../components/Pager'
+import { usePages } from '../hooks/usePages'
+import type { Order } from '../types'
 import { date } from '../services/api'
 import type { Snapshot, Open } from '../types'
 export default function Requests({
@@ -9,6 +12,8 @@ export default function Requests({
   open: Open
   admin: boolean
 }) {
+  const result = usePages<Order>('requests?')
+  const requests = result.data?.items || []
   return (
     <section className="panel">
       <div className="row">
@@ -17,8 +22,11 @@ export default function Requests({
           Solicitar peça
         </button>
       </div>
-      {!data.requests.length && <p>Nenhuma solicitação registrada.</p>}
-      {data.requests.map((r) => {
+      {result.isError && <p>Erro ao buscar solicitações.</p>}{' '}
+      {!result.isPending && !result.isError && !requests.length && (
+        <p>Nenhuma solicitação registrada.</p>
+      )}
+      {requests.map((r) => {
         const p = data.products.find((x) => x.id === r.product)
         return (
           <div className="row line" key={r.id}>
@@ -40,6 +48,7 @@ export default function Requests({
           </div>
         )
       })}
+      <Pager {...result.pager} />
     </section>
   )
 }

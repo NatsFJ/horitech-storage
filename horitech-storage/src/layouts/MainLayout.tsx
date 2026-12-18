@@ -53,7 +53,7 @@ export default function MainLayout({
       window.location.replace('/dashboard')
     },
   })
-  const pending = data.requests.filter((r) => r.status === 'pendente').length
+  const pending = data.pending
   const match = (s: string) => s.toLowerCase().includes(q.trim().toLowerCase())
   const actions: Action[] = ['Entrada', 'Saída', 'Solicitar peça']
   if (admin) actions.push('Novo produto')

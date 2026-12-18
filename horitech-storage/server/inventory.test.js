@@ -53,6 +53,30 @@ test('API PostgreSQL', async (t) => {
   }
   const product = (await call('products', p)).id
   assert.ok(product)
+  await t.test(
+    'páginas sem sobreposição, volume integral e monitor',
+    async () => {
+      assert.equal((await call('backup')).status, 200)
+      assert.equal((await call('history?before=abc')).status, 400)
+      const item = (await call('products', { ...p, code: login + 'X' })).id
+      for (let i = 0; i < 51; i++)
+        assert.equal(
+          (await call('movements', { product: item, delta: 1, reason: 'lote' }))
+            .status < 300,
+          true,
+        )
+      const first = await call('history?rank=1&product=' + item)
+      assert.equal(first.items.length, 50)
+      assert.equal(Number(first.rank[0][2]), 51)
+      const second = await call(
+        'history?product=' + item + '&before=' + first.next,
+      )
+      assert.equal(second.items.length, 1)
+      assert.ok(second.items[0].id < first.next)
+      assert.equal((await call('snapshot')).movements.length, 4)
+      assert.equal((await call('requests')).status, 200)
+    },
+  )
   const move = (delta) => call('movements', { product, delta, reason: 'teste' })
   const order = (quantity) =>
     call('requests', { product, quantity, requester: 'teste' })
