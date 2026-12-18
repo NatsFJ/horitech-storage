@@ -1,7 +1,18 @@
 const { Pool } = require('pg')
 if (!process.env.DATABASE_URL) throw Error('Configure DATABASE_URL')
+const address = new URL(process.env.DATABASE_URL)
+if (
+  process.env.RENDER === 'true' &&
+  address.hostname.endsWith('.pooler.supabase.com')
+) {
+  address.searchParams.set('sslmode', 'verify-full')
+  address.searchParams.set(
+    'sslrootcert',
+    require('node:path').join(__dirname, 'supabase-ca.crt'),
+  )
+}
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: address.href,
   connectionTimeoutMillis: 10000,
   onConnect: async (client) => {
     await client.query(
