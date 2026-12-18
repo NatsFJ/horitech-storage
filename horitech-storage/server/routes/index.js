@@ -4,6 +4,9 @@ const { admin } = require('../middlewares/auth')
 router.get('/products/:id/photo', c.photo)
 router.get('/products', c.products)
 router.get('/snapshot', c.snapshot)
+router.get('/backup', admin, (_, res) =>
+  res.json(require('../backup').monitor()),
+)
 router.post(
   '/products',
   admin,

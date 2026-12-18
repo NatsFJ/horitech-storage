@@ -1,3 +1,4 @@
+import Backup from '../components/Backup'
 import { Link, useSearchParams } from 'react-router-dom'
 import { TriangleAlert, Inbox, ChevronRight } from 'lucide-react'
 import type { Snapshot, Open } from '../types'
@@ -98,6 +99,7 @@ export default function Dashboard({
         )}
         <Estoque {...{ data, p, select, open, admin, central }} />
         {central && <History data={data} recent />}
+        {central && admin && <Backup />}
       </div>
       {p && <Sidebar {...{ p, admin, open }} close={() => select(0)} />}
     </div>
