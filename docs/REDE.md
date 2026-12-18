@@ -76,3 +76,37 @@ Se houver alerta de certificado, interrompa o login e confira IP, data e autorid
 Desligue os dados móveis e mantenha o Wi-Fi. Confira a mesma consulta no PC e no celular. Após a primeira abertura, desconecte o Wi-Fi e reabra o app para testar a tela de reconexão. Reconecte e toque em **Tentar novamente**. A tela já aberta pode conter informação antiga. Atualize antes de operar. Se faltar confirmação, confira o histórico antes de repetir qualquer baixa. O PWA guarda apenas a página de reconexão no Cache Storage e não enfileira operações.
 
 Programe backups fora do PC e teste a restauração conforme [DEPLOY.md](DEPLOY.md). Para atualizar o sistema, faça backup, pare o servidor, atualize o código preservando .env e tls, repita a instalação de dependências, build e migrations e abra Iniciar.cmd.
+
+## Backup diário no Windows
+
+Na pasta server, com PostgreSQL 19 e o arquivo .env configurado, execute pelo PowerShell da mesma conta do servidor.
+
+```powershell
+.\agendar.ps1
+Get-ScheduledTaskInfo -TaskName 'Horitec Backup'
+explorer.exe "$env:LOCALAPPDATA\Horitec\Backups"
+```
+
+A tarefa roda imediatamente e às 16h no horário do PC, com a conta conectada. Se perder o horário, o Agendador tenta executar assim que disponível. Há duas novas tentativas em caso de falha, com intervalo de 30 minutos. Confira LastRunTime e LastTaskResult igual a 0 após a conclusão e a presença de um arquivo .dump recente. Se a política do Windows impedir scripts, peça à TI que registre a tarefa. Para executar manualmente, use `node --env-file=.env backup.js`. Para desativar, use `Disable-ScheduledTask -TaskName 'Horitec Backup'`.
+
+O caminho padrão dos utilitários é C:\Program Files\PostgreSQL\19\bin. Ajuste PG_BIN no .env se necessário. O pg_dump usa a conexão da aplicação e inclui as fotos e contas, exceto os dados das sessões. Depois de ler o arquivo com pg_restore, o programa troca a extensão temporária pela definitiva e registra o SHA-256 em status.json. Só remove arquivos próprios de mais de 30 dias após sucesso, mantendo no mínimo dois quando disponíveis. O administrador recebe alertas por falha, atraso superior a 36 horas e espaço inferior a 5 GiB ou 10% no volume do backup local. Revise espaço no volume do PostgreSQL separadamente se for outro disco.
+
+A cópia local contém dados sensíveis sem criptografia própria. Restrinja a conta e use disco criptografado. Ela não protege contra perda do PC. Em unidade externa criptografada e autorizada, é possível configurar uma segunda cópia com `node --env-file=.env backup.js E:\` trocando a letra pela correta. O programa cria Horitec-Externo, confirma o marcador da unidade e compara os hashes após copiar. Para desligar essa opção renomeie destino.json na pasta local. Não sincronize arquivos .dump puros na nuvem. Prefira cópias criptografadas antes do envio, com chave separada, histórico de versões e autenticação em dois fatores na conta corporativa. Nenhum envio automático à nuvem está habilitado.
+
+### Teste de recuperação
+
+Mensalmente, em uma base nova isolada, use o utilitário da versão instalada. Crie o papel horitech antes se for outro servidor. Evite apontar a aplicação de produção para a base de teste.
+
+```powershell
+$bin = 'C:\Program Files\PostgreSQL\19\bin'
+$arquivo = Get-ChildItem "$env:LOCALAPPDATA\Horitec\Backups" -Filter 'horitec-*.dump' | Sort-Object Name -Descending | Select-Object -First 1
+if (!$arquivo) { throw 'Nenhum backup' }
+$base = 'conferencia_' + (Get-Date -Format yyyyMMddHHmmss)
+& "$bin\createdb.exe" -h 127.0.0.1 -U postgres -O horitech $base
+if ($LASTEXITCODE) { throw 'Falha ao criar base isolada' }
+& "$bin\pg_restore.exe" -h 127.0.0.1 -U horitech --no-owner --exit-on-error -d $base $arquivo.FullName
+if ($LASTEXITCODE) { throw 'Falha na restauracao' }
+& "$bin\psql.exe" -h 127.0.0.1 -U horitech -d $base -c 'select count(*),sum(stock) from horitech.products'
+```
+
+Confira saldos, histórico e fotos contra os valores no horário da cópia. Documente o teste e remova somente a base isolada após a conferência.
