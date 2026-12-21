@@ -22,4 +22,4 @@ O operador vê o código, a descrição, o saldo e o alerta. Toque na peça para
 4. Como administrador, atenda a solicitação. Confira a baixa no histórico e no CSV.
 5. Tente retirar mais do que o disponível. O saldo deve permanecer igual.
 
-O sistema está em revisão. A publicação e a conferência com inventário físico são etapas posteriores.
+A versão online está em validação. Antes de iniciar a operação, confira os saldos com o inventário físico e teste a restauração do backup do banco escolhido.
