@@ -2,11 +2,13 @@
 
 ![React](https://img.shields.io/badge/React-087EA4?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-397A37?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express-272727?logo=express&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-176448?logo=supabase&logoColor=white) ![Render](https://img.shields.io/badge/Render-222222?logo=render&logoColor=white)
 
-## O problema na oficina
+# Horitec Storage
 
-Uma agulha pode estar na prateleira e ainda assim ser a peça errada para o serviço. Na manutenção de máquinas retilíneas, o técnico precisa conferir a galga e a compatibilidade com a máquina antes de separar o material.
+Trabalho na Horitec, onde fazemos manutenção de máquinas retilíneas e vendemos peças. A ideia do Horitec Storage surgiu de uma dúvida do dia a dia na oficina. Quando alguém precisa de uma agulha, como saber se temos a certa e onde ela está guardada?
 
-O **Horitec Storage** reúne essas informações com a localização física e o saldo de cada peça. A equipe da Horitec pode consultar o catálogo pelo celular, solicitar material e conferir no histórico quem registrou cada retirada.
+Queria poder conferir isso pelo celular, ali mesmo ao lado da máquina. Por isso, a ficha da peça mostra a galga, os modelos compatíveis, a quantidade disponível e a localização na prateleira.
+
+Comecei rodando o sistema no computador da empresa. Para consultar o estoque sem depender daquele computador ligado, publiquei a aplicação no Render e passei a usar o PostgreSQL do Supabase na versão online.
 
 **Em validação** · Aplicação de acesso restrito · [Demonstração](docs/DEMO.md) · [Instalação no Windows](docs/REDE.md) · [API](docs/API.md)
 
@@ -14,11 +16,9 @@ O **Horitec Storage** reúne essas informações com a localização física e o
 
 *As capturas usam uma base de demonstração com dados fictícios.*
 
-## Da solicitação à retirada
+## Quando uma peça sai do estoque?
 
-Imagine que há seis agulhas no estoque e um técnico solicita duas. A solicitação pendente mantém o saldo em seis. Quando o administrador confirma o atendimento, o saldo passa para quatro e o histórico registra a saída. Uma segunda confirmação da mesma solicitação não desconta outras duas unidades.
-
-O PostgreSQL executa a baixa e a gravação do histórico na mesma transação. Se o saldo for insuficiente ou a gravação falhar, a operação é desfeita.
+Uma das primeiras decisões que precisei tomar foi em que momento descontar uma peça. Se temos seis agulhas e um técnico pede duas, as seis continuam no estoque enquanto o pedido está pendente. Só quando o administrador confirma a retirada é que o saldo cai para quatro.
 
 ## Funcionalidades
 
@@ -65,13 +65,13 @@ flowchart LR
 
 A instalação local e a online usam bancos independentes. O backup do computador cobre apenas o banco configurado nele.
 
-## Desafios técnicos
+## E se duas pessoas retirarem a última peça ao mesmo tempo?
 
-| Situação | Como o sistema protege o estoque |
-| --- | --- |
-| Dois operadores tentam retirar a última unidade | O próprio `UPDATE` verifica se o saldo comporta a retirada. Apenas uma saída pode ser concluída. |
-| Duas pessoas atendem o mesmo pedido | A mudança de status exige que o pedido ainda esteja pendente. A transação inclui a saída e o histórico. |
-| Alguém movimenta a peça durante uma contagem | O ajuste compara o saldo esperado com o saldo bloqueado para atualização. Uma divergência impede que a contagem sobrescreva uma movimentação recente. |
+Esse foi um dos casos que me ajudaram a entender como o PostgreSQL lida com operações simultâneas. Duas pessoas podem ver uma unidade disponível na tela. O banco confere o saldo no próprio `UPDATE`, então só uma das retiradas passa.
+
+O mesmo cuidado vale para um pedido que alguém tenta atender duas vezes. Só dá para atender um pedido pendente. A mudança de status, a baixa e o registro no histórico fazem parte da mesma transação. Se uma etapa falhar, o banco desfaz as outras.
+
+Na contagem física, o sistema também confere se o saldo mudou desde o início da conferência. Assim, um ajuste não apaga uma retirada feita durante a contagem.
 
 Veja as [regras de estoque](horitech-storage/server/services/inventory.js), o [controle de transações](horitech-storage/server/database/index.js) e os [testes de integração](horitech-storage/server/inventory.test.js).
 
@@ -129,7 +129,7 @@ npm run e2e
 
 Com Chromium já instalado, use `CHROMIUM_PATH=/usr/bin/chromium npm run e2e` e dispense o download. O teste usa a versão compilada e confere o resultado no navegador e no servidor.
 
-## Próximos passos propostos
+## O que quero testar a seguir
 
 - [ ] Validar o fluxo de retirada com a equipe durante um atendimento real.
 - [ ] Testar a restauração de uma cópia do banco online em ambiente isolado.
@@ -139,4 +139,4 @@ Com Chromium já instalado, use `CHROMIUM_PATH=/usr/bin/chromium npm run e2e` e 
 
 **Natanael Félix** · [GitHub](https://github.com/NatsFJ) · [LinkedIn](https://www.linkedin.com/in/natanael-felix-a081b4274)
 
-O projeto surgiu de uma necessidade da Horitec. O desenvolvimento contou com apoio de IA na implementação. A marca circular foi redesenhada em SVG e o fundo industrial é uma ilustração gerada para a interface.
+Usei IA para gerar código e revisar a documentação. A marca circular foi redesenhada em SVG e o fundo industrial é uma ilustração gerada para a interface.
