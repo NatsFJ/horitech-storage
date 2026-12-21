@@ -1,6 +1,12 @@
-# Horitec Storage
+![Horitec Storage — Controle de estoque de peças para máquinas retilíneas](docs/images/horitec.png)
 
-Controle de peças para a equipe de manutenção de máquinas retilíneas da Horitec. Pelo computador ou celular, a equipe pode localizar uma peça, consultar o saldo e registrar quem fez cada retirada.
+![React](https://img.shields.io/badge/React-087EA4?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-397A37?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express-272727?logo=express&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-176448?logo=supabase&logoColor=white) ![Render](https://img.shields.io/badge/Render-222222?logo=render&logoColor=white)
+
+## O problema na oficina
+
+Uma agulha pode estar na prateleira e ainda assim ser a peça errada para o serviço. Na manutenção de máquinas retilíneas, o técnico precisa conferir a galga e a compatibilidade com a máquina antes de separar o material.
+
+O **Horitec Storage** reúne essas informações com a localização física e o saldo de cada peça. A equipe da Horitec pode consultar o catálogo pelo celular, solicitar material e conferir no histórico quem registrou cada retirada.
 
 **Em validação** · Aplicação de acesso restrito · [Demonstração](docs/DEMO.md) · [Instalação no Windows](docs/REDE.md) · [API](docs/API.md)
 
@@ -14,6 +20,8 @@ Imagine que há seis agulhas no estoque e um técnico solicita duas. A solicita�
 
 O PostgreSQL executa a baixa e a gravação do histórico na mesma transação. Se o saldo for insuficiente ou a gravação falhar, a operação é desfeita.
 
+## Funcionalidades
+
 | Área | O que a equipe consegue fazer |
 | --- | --- |
 | Central de operações | Ver o valor do estoque, as pendências e as peças no mínimo ou abaixo dele |
@@ -21,6 +29,12 @@ O PostgreSQL executa a baixa e a gravação do histórico na mesma transação. 
 | Movimentações | Registrar entradas e saídas com motivo, data e responsável |
 | Solicitações | Acompanhar pedidos pendentes, atendidos e cancelados |
 | Relatórios | Filtrar por período, consultar os produtos mais movimentados e exportar CSV |
+
+## Galeria
+
+| Movimentações | Solicitações | Relatórios |
+| --- | --- | --- |
+| ![Histórico de entradas e saídas](docs/images/movimentacoes.png) | ![Pedidos aguardando atendimento](docs/images/solicitacoes.png) | ![Volume por peça e saldo crítico](docs/images/relatorios.png) |
 
 <details>
 <summary><strong>Ver a interface no celular</strong></summary>
@@ -31,7 +45,18 @@ O aplicativo pode ser instalado como PWA. Consultas e alterações exigem conex�
 
 </details>
 
-## Como o sistema funciona
+## Arquitetura da versão online
+
+```mermaid
+flowchart LR
+    A[Computador ou celular] -->|HTTPS| B
+    subgraph Render
+        B[Express] -->|Arquivos estáticos| C[Interface React]
+        B -->|API REST| D[Sessão e permissões]
+        D --> E[Serviços e repositórios]
+    end
+    E -->|SQL parametrizado| F[(PostgreSQL no Supabase)]
+```
 
 - **Interface** — React, TypeScript, Vite, Tailwind CSS, React Router e TanStack Query.
 - **API** — Node.js e Express validam os campos, a sessão e as permissões de administrador ou operador.
@@ -39,6 +64,16 @@ O aplicativo pode ser instalado como PWA. Consultas e alterações exigem conex�
 - **Hospedagem** — Render serve a interface e a API. A versão online usa PostgreSQL no Supabase.
 
 A instalação local e a online usam bancos independentes. O backup do computador cobre apenas o banco configurado nele.
+
+## Desafios técnicos
+
+| Situação | Como o sistema protege o estoque |
+| --- | --- |
+| Dois operadores tentam retirar a última unidade | O próprio `UPDATE` verifica se o saldo comporta a retirada. Apenas uma saída pode ser concluída. |
+| Duas pessoas atendem o mesmo pedido | A mudança de status exige que o pedido ainda esteja pendente. A transação inclui a saída e o histórico. |
+| Alguém movimenta a peça durante uma contagem | O ajuste compara o saldo esperado com o saldo bloqueado para atualização. Uma divergência impede que a contagem sobrescreva uma movimentação recente. |
+
+Veja as [regras de estoque](horitech-storage/server/services/inventory.js), o [controle de transações](horitech-storage/server/database/index.js) e os [testes de integração](horitech-storage/server/inventory.test.js).
 
 ## Guia do repositório
 
@@ -56,7 +91,8 @@ A instalação local e a online usam bancos independentes. O backup do computado
 Use Node.js 24, npm, PostgreSQL 17 com cliente de linha de comando e Bash. A interface está em `horitech-storage/` dentro da raiz do repositório. O servidor Express tem dependências próprias em `horitech-storage/server/`. A instalação começa sem produtos ou usuários.
 
 ```bash
-cd horitech-storage
+git clone https://github.com/NatsFJ/horitech-storage.git
+cd horitech-storage/horitech-storage
 npm ci
 npm ci --prefix server
 cp server/.env.example server/.env
@@ -93,6 +129,14 @@ npm run e2e
 
 Com Chromium já instalado, use `CHROMIUM_PATH=/usr/bin/chromium npm run e2e` e dispense o download. O teste usa a versão compilada e confere o resultado no navegador e no servidor.
 
-## Sobre o projeto
+## Próximos passos propostos
+
+- [ ] Validar o fluxo de retirada com a equipe durante um atendimento real.
+- [ ] Testar a restauração de uma cópia do banco online em ambiente isolado.
+- [ ] Avaliar a leitura de códigos de barras pela câmera do celular.
+
+## Autor
+
+**Natanael Félix** · [GitHub](https://github.com/NatsFJ) · [LinkedIn](https://www.linkedin.com/in/natanael-felix-a081b4274)
 
 O projeto surgiu de uma necessidade da Horitec. O desenvolvimento contou com apoio de IA na implementação. A marca circular foi redesenhada em SVG e o fundo industrial é uma ilustração gerada para a interface.
