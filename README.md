@@ -4,21 +4,13 @@
 
 # Horitec Storage
 
-Trabalho na Horitec, onde fazemos manutenção de máquinas retilíneas e vendemos peças. A ideia do Horitec Storage surgiu de uma dúvida do dia a dia na oficina. Quando alguém precisa de uma agulha, como saber se temos a certa e onde ela está guardada?
-
-Queria poder conferir isso pelo celular, ali mesmo ao lado da máquina. Por isso, a ficha da peça mostra a galga, os modelos compatíveis, a quantidade disponível e a localização na prateleira.
-
-Comecei rodando o sistema no computador da empresa. Para consultar o estoque sem depender daquele computador ligado, publiquei a aplicação no Render e passei a usar o PostgreSQL do Supabase na versão online.
+Sistema de controle de estoque de peças da Horitec. Permite cadastrar peças, consultar saldos, registrar entradas e saídas e acompanhar solicitações pelo computador ou celular.
 
 **Em validação** · Aplicação de acesso restrito · [Demonstração](docs/DEMO.md) · [Instalação no Windows](docs/REDE.md) · [API](docs/API.md)
 
 ![Central de operações com busca de peças, alertas e movimentações recentes](docs/images/desktop-demo.png)
 
 *As capturas usam uma base de demonstração com dados fictícios.*
-
-## Quando uma peça sai do estoque?
-
-Uma das primeiras decisões que precisei tomar foi em que momento descontar uma peça. Se temos seis agulhas e um técnico pede duas, as seis continuam no estoque enquanto o pedido está pendente. Só quando o administrador confirma a retirada é que o saldo cai para quatro.
 
 ## Funcionalidades
 
@@ -65,13 +57,11 @@ flowchart LR
 
 A instalação local e a online usam bancos independentes. O backup do computador cobre apenas o banco configurado nele.
 
-## E se duas pessoas retirarem a última peça ao mesmo tempo?
+## Regras de estoque
 
-Esse foi um dos casos que me ajudaram a entender como o PostgreSQL lida com operações simultâneas. Duas pessoas podem ver uma unidade disponível na tela. O banco confere o saldo no próprio `UPDATE`, então só uma das retiradas passa.
-
-O mesmo cuidado vale para um pedido que alguém tenta atender duas vezes. Só dá para atender um pedido pendente. A mudança de status, a baixa e o registro no histórico fazem parte da mesma transação. Se uma etapa falhar, o banco desfaz as outras.
-
-Na contagem física, o sistema também confere se o saldo mudou desde o início da conferência. Assim, um ajuste não apaga uma retirada feita durante a contagem.
+- Solicitações pendentes não alteram o saldo. O atendimento gera uma única saída.
+- O sistema bloqueia saídas acima do saldo disponível.
+- O PostgreSQL grava a movimentação e atualiza o saldo na mesma transação.
 
 Veja as [regras de estoque](horitech-storage/server/services/inventory.js), o [controle de transações](horitech-storage/server/database/index.js) e os [testes de integração](horitech-storage/server/inventory.test.js).
 
@@ -129,14 +119,8 @@ npm run e2e
 
 Com Chromium já instalado, use `CHROMIUM_PATH=/usr/bin/chromium npm run e2e` e dispense o download. O teste usa a versão compilada e confere o resultado no navegador e no servidor.
 
-## O que quero testar a seguir
-
-- [ ] Validar o fluxo de retirada com a equipe durante um atendimento real.
-- [ ] Testar a restauração de uma cópia do banco online em ambiente isolado.
-- [ ] Avaliar a leitura de códigos de barras pela câmera do celular.
-
 ## Autor
 
 **Natanael Félix** · [GitHub](https://github.com/NatsFJ) · [LinkedIn](https://www.linkedin.com/in/natanael-felix-a081b4274)
 
-Usei IA para gerar código e revisar a documentação. A marca circular foi redesenhada em SVG e o fundo industrial é uma ilustração gerada para a interface.
+Usei IA para gerar código e revisar a documentação.
