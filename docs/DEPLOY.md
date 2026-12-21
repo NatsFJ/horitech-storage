@@ -1,6 +1,6 @@
 # Implantação e operação
 
-A entrega inclui configurações para revisão. Nenhum ambiente externo foi criado ou contratado. Comece em homologação com dados sintéticos. Confirme se os termos de uso permitem operação comercial e se os limites de custo, memória, banco e disponibilidade atendem à Horitec. Um serviço gratuito pode hibernar. Obtenha autorização antes de contratar um plano ou expor dados reais.
+A versão online de validação usa Render e Supabase. Comece em homologação com dados sintéticos. Confirme se os termos de uso permitem operação comercial e se os limites de custo, memória, banco e disponibilidade atendem à Horitec. Um serviço gratuito pode hibernar. Obtenha autorização antes de contratar um plano ou expor dados reais.
 
 ## 1. Banco no Supabase
 
@@ -35,7 +35,7 @@ Troque `gestor` pelo login individual, entre 2 e 50 caracteres minúsculos, díg
 
 ## 3. API no Render
 
-O Blueprint da raiz serve interface e API no mesmo domínio, usando `SERVE_UI=true`. Esse modo evita depender de um segundo provedor de frontend. Se for publicar antes de integrar o PR, selecione a branch `feat/production-ready` como origem do Blueprint e do serviço. Confirme o commit antes de publicar. O build parte de `horitech-storage` e inclui dependências de desenvolvimento para compilar o Vite. Execute as migrations e crie a conta inicial em ambiente seguro antes de abrir acesso. A aplicação publicada não oferece cadastro inicial público.
+O Blueprint da raiz serve interface e API no mesmo domínio, usando `SERVE_UI=true`. Esse modo evita depender de um segundo provedor de frontend. Selecione a branch `main` como origem do Blueprint e do serviço. Confirme o commit antes de publicar. O build parte de `horitech-storage` e inclui dependências de desenvolvimento para compilar o Vite. Execute as migrations e crie a conta inicial em ambiente seguro antes de abrir acesso. A aplicação publicada não oferece cadastro inicial público.
 
 O `render.yaml` na raiz propõe um serviço Node com plano gratuito e publicação automática desligada. Revise a disponibilidade do plano antes de usar o Blueprint. Para configurar somente a API com a interface na Vercel, deixe `SERVE_UI` desativada e escolha `horitech-storage/server` como raiz, Node 24, build `npm ci`, início `npm start` e verificação de saúde `/health`. O endpoint lê o catálogo sem retornar registros. Não grave fotos em disco efêmero.
 

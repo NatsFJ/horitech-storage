@@ -3,6 +3,7 @@ services:
     name: horitech-storage-api
     runtime: node
     plan: free
+    branch: main
     rootDir: horitech-storage
     buildCommand: npm ci --include=dev && npm run build && npm --prefix server ci --omit=dev
     startCommand: npm --prefix server start

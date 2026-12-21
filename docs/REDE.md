@@ -4,7 +4,7 @@ Um PC Windows ligado, sem suspensão, atende todos os celulares. PostgreSQL, fot
 
 ## Preparar o PC uma vez
 
-1. Instale Node.js 24 LTS, PostgreSQL 17 com pgAdmin e [mkcert](https://github.com/FiloSottile/mkcert#installation). Baixe a branch `feat/production-ready`, extraia o ZIP e abra a pasta interna `horitech-storage` que contém `Iniciar.cmd`. Na barra de endereço do Explorador, digite `powershell` e pressione Enter.
+1. Instale Node.js 24 LTS, PostgreSQL 17 com pgAdmin e [mkcert](https://github.com/FiloSottile/mkcert#installation). Baixe a branch `main`, extraia o ZIP e abra a pasta interna `horitech-storage` que contém `Iniciar.cmd`. Na barra de endereço do Explorador, digite `powershell` e pressione Enter.
 2. Execute `ipconfig`. Anote o IPv4 da placa conectada ao roteador. Reserve esse endereço no DHCP do roteador. Substitua **192.168.1.50** pelo IPv4 real em todos os passos.
 3. No pgAdmin, conecte ao servidor local. Em **Login/Group Roles → Create**, crie `horitech` com login habilitado e senha aleatória longa de letras e números, sem privilégios de superusuário. Em **Databases → Create**, crie a base `horitech` com proprietário `horitech`. Mantenha a porta 5432 acessível apenas localmente. A base nova começa vazia. Para migrar uma base existente, veja [backup e restauração](DEPLOY.md) antes de cadastrar dados.
 4. No PowerShell, execute cada linha e pare se houver erro.
