@@ -1,128 +1,98 @@
-# 📦 Horitech Storage
+# Horitec Storage
 
-Sistema web de **gestão de estoque e cadastro de clientes**, desenvolvido para centralizar e organizar o controle de peças, produtos e movimentações de estoque de uma empresa.
+Controle de peças para a equipe de manutenção de máquinas retilíneas da Horitec. Pelo computador ou celular, a equipe pode localizar uma peça, consultar o saldo e registrar quem fez cada retirada.
 
-O objetivo do projeto é substituir controles manuais por uma aplicação simples e organizada, permitindo visualizar rapidamente **fotos dos produtos, códigos, preços, quantidades disponíveis e demais informações importantes de cada item**.
+**Em validação** · Aplicação de acesso restrito · [Demonstração](docs/DEMO.md) · [Instalação no Windows](docs/REDE.md) · [API](docs/API.md)
 
-O **Horitech Storage** também está sendo desenvolvido como um projeto prático para aplicar conceitos de desenvolvimento Full Stack, banco de dados e construção de sistemas voltados para problemas reais.
+![Central de operações com busca de peças, alertas e movimentações recentes](docs/images/desktop-demo.png)
 
----
+*As capturas usam uma base de demonstração com dados fictícios.*
 
-## ✨ Funcionalidades
+## Da solicitação à retirada
 
-### 📦 Gestão de Estoque
+Imagine que há seis agulhas no estoque e um técnico solicita duas. A solicitação pendente mantém o saldo em seis. Quando o administrador confirma o atendimento, o saldo passa para quatro e o histórico registra a saída. Uma segunda confirmação da mesma solicitação não desconta outras duas unidades.
 
-* 📸 Cadastro de produtos com fotos
-* 🔢 Código de identificação dos produtos
-* 🏷️ Nome e descrição
-* 💰 Preço das peças
-* 📊 Quantidade disponível em estoque
-* ➕ Registro de entrada de produtos
-* ➖ Registro de saída de produtos
-* 🔍 Pesquisa de produtos por nome ou código
-* ✏️ Edição das informações dos produtos
-* 🗑️ Remoção de produtos
+O PostgreSQL executa a baixa e a gravação do histórico na mesma transação. Se o saldo for insuficiente ou a gravação falhar, a operação é desfeita.
 
-### 👥 Clientes
+| Área | O que a equipe consegue fazer |
+| --- | --- |
+| Central de operações | Ver o valor do estoque, as pendências e as peças no mínimo ou abaixo dele |
+| Estoque | Buscar com Ctrl + K e consultar foto, localização, fabricante, galga e máquinas compatíveis |
+| Movimentações | Registrar entradas e saídas com motivo, data e responsável |
+| Solicitações | Acompanhar pedidos pendentes, atendidos e cancelados |
+| Relatórios | Filtrar por período, consultar os produtos mais movimentados e exportar CSV |
 
-> 🚧 Módulo planejado / em desenvolvimento.
+<details>
+<summary><strong>Ver a interface no celular</strong></summary>
 
-* Cadastro de clientes
-* Informações de contato
-* Edição de dados
-* Pesquisa de clientes
-* Histórico relacionado ao cliente
+<img src="docs/images/mobile-demo.png" width="330" alt="Central de operações do Horitec Storage em tela de celular">
 
----
+O aplicativo pode ser instalado como PWA. Consultas e alterações exigem conexão com o servidor. Se uma operação ficar sem confirmação, confira o histórico antes de repetir.
 
-## 🖥️ Telas do Sistema
+</details>
 
-O sistema está sendo estruturado com telas para:
+## Como o sistema funciona
 
-* Dashboard
-* Estoque
-* Cadastro de Produtos
-* Detalhes do Produto
-* Entradas e Saídas
-* Clientes
-* Cadastro de Clientes
+- **Interface** — React, TypeScript, Vite, Tailwind CSS, React Router e TanStack Query.
+- **API** — Node.js e Express validam os campos, a sessão e as permissões de administrador ou operador.
+- **Banco** — PostgreSQL armazena o catálogo, as fotos, os pedidos e o histórico.
+- **Hospedagem** — Render serve a interface e a API. A versão online usa PostgreSQL no Supabase.
 
-Novas telas e funcionalidades serão adicionadas conforme a evolução do projeto.
+A instalação local e a online usam bancos independentes. O backup do computador cobre apenas o banco configurado nele.
 
----
+## Guia do repositório
 
-## 🛠️ Tecnologias
+| Para entender | Consulte |
+| --- | --- |
+| Organização do código e fluxo dos dados | [Arquitetura](docs/ARCHITECTURE.md) |
+| Tabelas, vínculos e migrations | [Banco de dados](docs/DATABASE.md) |
+| Rotas, parâmetros e permissões | [API](docs/API.md) |
+| Como reproduzir uma funcionalidade | [Guia de estudo](docs/LEARNING_GUIDE.md) |
+| HTTPS, PWA e backup no Windows | [Rede local](docs/REDE.md) |
+| Publicação e recuperação | [Deploy](docs/DEPLOY.md) |
 
-### Front-end
+## Rodar localmente
 
-* React
-* TypeScript
-* Vite
-* Tailwind CSS
+Use Node.js 24, npm, PostgreSQL 17 com cliente de linha de comando e Bash. A interface está em `horitech-storage/` dentro da raiz do repositório. O servidor Express tem dependências próprias em `horitech-storage/server/`. A instalação começa sem produtos ou usuários.
 
-### Back-end
-
-* Node.js
-* Express
-
-### Banco de Dados
-
-* PostgreSQL
-
----
-
-## 📁 Estrutura do Projeto
-
-```text
-src/
-├── assets/
-├── components/
-├── hooks/
-├── layouts/
-├── pages/
-├── routes/
-├── services/
-├── types/
-└── utils/
+```bash
+cd horitech-storage
+npm ci
+npm ci --prefix server
+cp server/.env.example server/.env
+createdb horitech
+createdb horitech_test
 ```
 
----
+Em `server/.env`, ajuste `DATABASE_URL` e `TEST_DATABASE_URL` para o usuário, porta e método de autenticação do PostgreSQL local. As bases devem ser distintas. Se usar senha na URL, codifique os caracteres reservados. Nunca versione o arquivo.
 
-## 🎯 Objetivo
+```bash
+npm --prefix server run migrate
+read -rsp "Senha do administrador: " senha && echo
+printf '%s' "$senha" | npm --prefix server run user -- gestor admin
+unset senha
+npm --prefix server start
+```
 
-O **Horitech Storage** foi criado para explorar o desenvolvimento de uma solução de gerenciamento de estoque baseada em um cenário real.
+Escolha uma senha exclusiva de 12 a 128 caracteres. Para outro colaborador, repita a leitura e troque `gestor admin` por um login individual e `operator`. O comando cria contas e recusa nomes repetidos.
 
-A proposta é permitir que produtos e peças sejam cadastrados com informações como **foto, código, descrição, preço e quantidade disponível**, facilitando a consulta e o controle do estoque.
+Em um segundo terminal na pasta interna, rode `npm run dev`. Acesse http://localhost:5173 e entre com o usuário criado. O Vite encaminha `/api` para http://localhost:3000. Use `+ Produto` e depois `Entrada` para registrar o saldo inicial com motivo. `Ctrl + K` localiza peças, telas e ações.
 
-Além do gerenciamento de produtos, o projeto pretende incorporar um módulo de **cadastro e gerenciamento de clientes**, expandindo gradualmente o sistema conforme novas necessidades forem identificadas.
+## Testes e qualidade
 
-O projeto também serve como ambiente prático para aprofundar conhecimentos em:
+Na pasta interna, com o servidor de banco ligado, rode os comandos a seguir. Os testes escrevem dados sintéticos persistentes na base descartável com sufixo `_test`. O Playwright inicia API e preview locais nas portas 3187 e 4187.
 
-* Desenvolvimento de APIs REST
-* React e TypeScript
-* Node.js e Express
-* PostgreSQL
-* Modelagem de banco de dados
-* Integração entre Front-end e Back-end
-* Organização e arquitetura de aplicações
-* Git e GitHub
+```bash
+npm run lint
+npm run build
+npm --prefix server run migrate:test
+npm --prefix server test
+npx playwright install chromium
+npm run e2e
+```
 
----
+Com Chromium já instalado, use `CHROMIUM_PATH=/usr/bin/chromium npm run e2e` e dispense o download. O teste usa a versão compilada e confere o resultado no navegador e no servidor.
 
-## 🚧 Status do Projeto
+## Sobre o projeto
 
-**Em desenvolvimento.**
-
-O Horitech Storage está sendo construído de forma incremental, com novas funcionalidades sendo implementadas conforme a evolução do projeto.
-
----
-
-## 📸 Interface
-
-> Screenshots da aplicação serão adicionados conforme as principais telas forem finalizadas.
-
----
-
-## 📄 Licença
-
-Projeto desenvolvido para fins de **estudo, portfólio e evolução profissional**.
+O projeto surgiu de uma necessidade da Horitec. O desenvolvimento contou com apoio de IA na implementação. A marca circular foi redesenhada em SVG e o fundo industrial é uma ilustração gerada para a interface.
